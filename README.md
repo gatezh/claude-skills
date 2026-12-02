@@ -4,7 +4,7 @@ My Claude Code skills, published as a plugin marketplace so every machine and de
 
 | Skill | Run as | What it does |
 | --- | --- | --- |
-| `review` | `/dev:review` | Code review in numbered rounds, saved as a review document. Asks whether custom code should exist when the platform already provides it. |
+| `review` | `/dev:review` | Code review in numbered rounds, saved as a review document. Asks whether custom code should exist when the platform already provides it. A PR in a stack is reviewed with its whole stack unless `single` is given. |
 | `canonicalize` | `/dev:canonicalize` | Sweeps existing code for hand-written logic a built-in replaces, and fixes 5–10 cases per PR. |
 | `pr-description` | `/dev:pr-description` | Writes a PR description from the branch diff. |
 
