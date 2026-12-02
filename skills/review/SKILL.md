@@ -1,7 +1,7 @@
 ---
 name: review
 description: Comprehensive code review of an implementation, saved as a review document with numbered rounds. Checks that the code uses built-in features of the platform, framework and libraries instead of hand-written equivalents, follows the official docs for the installed versions, isn't overengineered, and is secure. Use for "review this", "review round 1", "next review round", "check against the latest docs", "are we using native features", "is this overengineered", or after upgrading a library.
-argument-hint: "[round1 | next | continue | address] [PR number | branch | path | guidance]"
+argument-hint: "[round1 | next | continue | address] [single] [PR number | branch | path | guidance]"
 ---
 
 # Review
@@ -9,6 +9,8 @@ argument-hint: "[round1 | next | continue | address] [PR number | branch | path 
 **Input:** $ARGUMENTS
 
 - Empty, `round1`, or a target (PR number, branch or path): **round 1**. The default target is the current branch's diff against its base branch, plus uncommitted changes.
+- **A stack is reviewed whole.** When the target PR or branch is part of a stack of dependent PRs, the target is the entire stack, bottom to top, each PR against the branch below it. Find it by following each PR's base branch down to the default branch, and the open PRs based on each head branch up to the top (`gh stack view` shows it when that extension is installed). Review one PR alone only when asked explicitly: `single <PR>`, or wording such as "only PR 491".
+- **An existing review continues.** If a review document already covers the target or its stack, a new invocation adds the next round to it instead of starting another document, unless `round1` is given explicitly.
 - `next` or `continue`: **a follow-up round** on the review document from this conversation. If the conversation has none, use the most recently changed `*-review.md` for this branch.
 - `address`, optionally followed by guidance such as "skip the nits": **fix the findings** of the latest round. See [Addressing a round](#addressing-a-round).
 
@@ -70,7 +72,7 @@ Report real bugs: race conditions, unhandled errors, edge cases, performance pro
 
 ## The review document
 
-**Round 1** creates `<doc>-review.md` next to the document from step 1 (`feature-x.md` becomes `feature-x-review.md`). If there is no such document, use `docs/reviews/YYYY-MM-DD-<branch>-review.md`. Structure:
+**Round 1** creates `<doc>-review.md` next to the document from step 1 (`feature-x.md` becomes `feature-x-review.md`). If there is no such document, use `docs/reviews/YYYY-MM-DD-<branch>-review.md`, or `docs/reviews/YYYY-MM-DD-<issue>-prs-<first>-<last>-stack-review.md` for a stack. A stack's document opens with a table of its PRs (number, branch, what it does), bottom to top, and each finding names the PR it belongs to. Structure:
 
 ```markdown
 # <Feature> — review (PR #N, ISSUE-KEY)
@@ -121,5 +123,5 @@ Finish by giving the document's path and the summary in chat.
 ## Addressing a round
 
 1. Re-check each finding of the latest round before fixing it. If one turns out wrong, don't apply it; record why instead.
-2. Fix the rest, applying any guidance given with `address`. Commit in logical chunks.
+2. Fix the rest, applying any guidance given with `address`. Commit in logical chunks. In a stack, put each fix on the PR it belongs to, then rebase every PR above it (`git rebase --update-refs` from the top branch keeps the stack one chain).
 3. Append `## Round N resolution` to the review document: one table row per finding number, saying what was done and how it was verified (test, probe), or why it was not done.
